@@ -1,0 +1,13 @@
+// you need to define config_seperator as macro 
+void split_line(char *line , char **tokens , int ntokens)
+{
+  char *token = strtok(line," ");
+  int count = 0; 
+  while ( count != ntokens)
+  {
+    tokens[count] = token;
+    token = strtok(NULL,config_seperator);
+    count += 1;
+  }
+  return;
+}

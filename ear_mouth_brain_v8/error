@@ -1,0 +1,43 @@
+brain.c:154:30: error: use of undeclared identifier 'brain_b_cr_r_write_file'
+  154 |   read_initlize(&b_cr_r_sync,brain_b_cr_r_write_file,brain_b_cr_r_sync_file);
+      |                              ^
+brain.c:154:54: error: use of undeclared identifier 'brain_b_cr_r_sync_file'
+  154 |   read_initlize(&b_cr_r_sync,brain_b_cr_r_write_file,brain_b_cr_r_sync_file);
+      |                                                      ^
+brain.c:156:31: error: use of undeclared identifier 'brain_b_cr_w_write_file'
+  156 |   write_initlize(&b_cr_w_sync,brain_b_cr_w_write_file,brain_b_cr_w_sync_file);
+      |                               ^
+brain.c:156:55: error: use of undeclared identifier 'brain_b_cr_w_sync_file'
+  156 |   write_initlize(&b_cr_w_sync,brain_b_cr_w_write_file,brain_b_cr_w_sync_file);
+      |                                                       ^
+brain.c:158:30: error: use of undeclared identifier 'brain_b_cs_r_write_file'
+  158 |   read_initlize(&b_cs_r_sync,brain_b_cs_r_write_file,brain_b_cs_r_sync_file);
+      |                              ^
+brain.c:158:54: error: use of undeclared identifier 'brain_b_cs_r_sync_file'
+  158 |   read_initlize(&b_cs_r_sync,brain_b_cs_r_write_file,brain_b_cs_r_sync_file);
+      |                                                      ^
+brain.c:160:31: error: use of undeclared identifier 'brain_b_cs_w_write_file'
+  160 |   write_initlize(&b_cs_w_sync,brain_b_cs_w_write_file,brain_b_cs_w_sync_file);
+      |                               ^
+brain.c:160:55: error: use of undeclared identifier 'brain_b_cs_w_sync_file'
+  160 |   write_initlize(&b_cs_w_sync,brain_b_cs_w_write_file,brain_b_cs_w_sync_file);
+      |                                                       ^
+brain.c:172:15: warning: incompatible pointer types passing 'u16 *' (aka 'unsigned short *') to parameter of type 'char *' [-Wincompatible-pointer-types]
+  172 |     read_data(&b_e_message_len,b_e_msg_len,1,&b_e_sync); // getting length of message
+      |               ^~~~~~~~~~~~~~~~
+./sync_read_write.c:49:21: note: passing argument to parameter 'buffer' here
+   49 | int read_data(char *buffer,size_t size,size_t nmemb,sync_r_w *sync_struct)
+      |                     ^
+brain.c:173:15: warning: incompatible pointer types passing 'char (*)[8]' to parameter of type 'char *' [-Wincompatible-pointer-types]
+  173 |     read_data(&b_e_header,b_e_header_len,1,&b_e_sync) ; //getting header_data
+      |               ^~~~~~~~~~~
+./sync_read_write.c:49:21: note: passing argument to parameter 'buffer' here
+   49 | int read_data(char *buffer,size_t size,size_t nmemb,sync_r_w *sync_struct)
+      |                     ^
+brain.c:179:17: warning: incompatible pointer types passing 'char (*)[4]' to parameter of type 'char *' [-Wincompatible-pointer-types]
+  179 |       read_data(&b_e_data,b_e_req_resp_len,1,&b_e_sync);
+      |                 ^~~~~~~~~
+./sync_read_write.c:49:21: note: passing argument to parameter 'buffer' here
+   49 | int read_data(char *buffer,size_t size,size_t nmemb,sync_r_w *sync_struct)
+      |                     ^
+3 warnings and 8 errors generated.
