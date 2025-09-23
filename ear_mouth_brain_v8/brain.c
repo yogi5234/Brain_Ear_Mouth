@@ -7,7 +7,7 @@
 #include<string.h>
 #include<my_typedefs.h>
 
-#define min(x,y) x > y : x ? y
+#define min(x,y) x < y : x ? y
 
 #define max_line_len 1024 //defines maxximum length of line in config.txt
 #define config_seperator " " // define seperator in the config.txt
@@ -31,12 +31,12 @@
 #define brain_mouth_sync_file mouth_params[2]
 #define mouth_send_limit mouth_params[3]
 
-
 //ear_handle
 #define CONNECTION_REQUEST 1
 #define CONNECTION_RESPONSE 2
 #define ACK_ASK 3
 #define PACKET 5
+#define header_len 8
 #define b_e_msg_len 2
 
 //mouth handle
@@ -170,28 +170,25 @@ int main(int argc , x8 * argv[])
   write_initlize(&b_cs_w_sync,brain_b_cs_w_write_file,brain_b_cs_w_sync_file);
   if(get_flag(&b_e_sync) == 49) // if something is written by the ear
   {
-    set_flag(&b_e_sync,"0");
     u16 b_e_message_len ;
-    //x8 b_e_flag , msg_id; 
-    x8 b_e_message[b_e_message_len];
     #define b_e_flag ntohs(b_e_message[0]) 
     #define b_e_addr ntohl((*(u32*)&b_e_message[1]))
     #define b_e_port ntohs((*(u16*)&b_e_message[5])) 
     #define b_e_msg_id ntohs(b_e_message[7])
      
     read_data(&b_e_message_len,b_e_msg_len,1,&b_e_sync); // getting length of message
-    read_data(&b_e_message,b_e_message_len,1,&b_e_sync) ; //getting header_data
+    x8 b_e_message[b_e_message_len]; // array to store data writtrn by ear
+    read_data(&b_e_message,b_e_message_len,1,&b_e_sync) ; //getting data written by ear
+    set_flag(&b_e_sync,"0");
     if((b_e_flag == CONNECTION_REQUEST) || (b_e_flag == CONNECTION_RESPONSE))  
     {
       if(b_e_flag == CONNECTION_REQUEST)
       {
-        x8 b_e_req_data[b_e_req_len];
-        read_data(&b_e_req_data,b_e_req_len,1,&b_e_sync);
-        #define b_e_send_limit ntohl((*(u16*)&b_e_req_data[0]))
-        #define b_e_recv_limit ntohl((*(u16*)&b_e_req_data[2]))
-        #define b_e_file_size ntohl((*(u32*)&b_e_req_data[4])) 
+        #define b_e_send_limit ntohl((*(u16*)&b_e_message[header_len + 0]))
+        #define b_e_recv_limit ntohl((*(u16*)&b_e_message[header_len + 2]))
+        #define b_e_file_size ntohl((*(u32*)&b_e_message[header_len + 4])) 
         //start communication receive handler
-        pid_t pid_communication_recevier = fork() ; // creating child process for mouth
+        pid_t pid_communication_recevier = fork() ; // creating child process for communication receiver 
         if (pid_communication_recevier < 0)
         {
           printf("Error calling fork() for communication receiver\n");
@@ -205,7 +202,7 @@ int main(int argc , x8 * argv[])
           x8 *args[3]; // array to hold arguments to pass to exec system call 
 
           args[0]= comm_receiver_program;
-          args[1]= b_e_req_data; // passing the brain_ear data to comm_recevier
+          args[1]= (b_e_message + header_len); // passing the brain_ear data to comm_recevier
           args[2]= NULL;
           re = execv(comm_receiver_program, (x8 **) args); // creating comm_recevier 
           if(re == -1)
@@ -233,8 +230,6 @@ int main(int argc , x8 * argv[])
       }
       else if(b_e_flag == CONNECTION_RESPONSE)
       {
-        x8 b_e_resp_data[b_e_resp_len];
-        read_data(&b_e_resp_data,b_e_resp_len,1,&b_e_sync);
         //start communication send handler
         pid_t pid_communication_send = fork() ; // creating child process for comm_send 
         if (pid_communication_send < 0)
@@ -247,11 +242,16 @@ int main(int argc , x8 * argv[])
         {
           int re ;
           x8 *comm_send_program = "./comm_send"; 
-          x8 *args[3]; // array to hold arguments to pass to exec system call 
+          x8 *args[8]; // array to hold arguments to pass to exec system call 
 
-          args[0]= comm_send_program;
-          args[1]= b_e_resp_data; // passing the brain_ear data to comm_send
-          args[2]= NULL;
+          args[0] = comm_send_program;
+          args[1] = get_file_name(b_e_msg_id);
+          args[2] = (b_e_message + header_len); // passing the brain_ear data to comm_send
+          args[3] = brain_b_cs_r_write_file;
+          args[4] = brain_b_cs_r_sync_file;
+          args[5] = brain_b_cs_w_write_file;
+          args[6] = brain_b_cs_w_sync_file;
+          args[7]= NULL;
           re = execv(comm_send_program, (x8 **) args); 
           if(re == -1)
           {
